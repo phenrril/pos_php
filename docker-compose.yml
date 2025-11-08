@@ -1,0 +1,70 @@
+services:
+  # Servidor MySQL
+  mysql:
+    image: mysql:5.7
+    container_name: tienda_ropa_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: sis_venta_ropa
+      MYSQL_USER: tienda_user
+      MYSQL_PASSWORD: tienda_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./migration_ropa.sql:/docker-entrypoint-initdb.d/migration_ropa.sql
+    networks:
+      - tienda_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpassword"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Servidor Web PHP + Apache
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tienda_ropa_web
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - tienda_network
+    environment:
+      - DB_HOST=mysql
+      - DB_USER=root
+      - DB_PASS=rootpassword
+      - DB_NAME=sis_venta_ropa
+
+  # phpMyAdmin (opcional, para administrar la base de datos)
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: tienda_ropa_phpmyadmin
+    restart: always
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: root
+      PMA_PASSWORD: rootpassword
+      PMA_PORT: 3306
+    ports:
+      - "8080:80"
+    depends_on:
+      - mysql
+    networks:
+      - tienda_network
+
+volumes:
+  mysql_data:
+    driver: local
+
+networks:
+  tienda_network:
+    driver: bridge

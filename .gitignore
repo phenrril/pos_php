@@ -1,0 +1,31 @@
+# Archivos de configuración sensibles
+.env
+
+# Archivos temporales
+*.log
+*.tmp
+
+# Comprobantes generados
+src/pdf/comprobantes/*.pdf
+!src/pdf/comprobantes/.htaccess
+!src/pdf/comprobantes/index.php
+
+# Dependencias
+vendor/
+node_modules/
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+*.sublime-*
+
+# Docker
+docker-compose.override.yml
+

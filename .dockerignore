@@ -1,0 +1,13 @@
+# Ignorar archivos que no necesitan estar en el contenedor
+.git
+.gitignore
+README.md
+INSTALACION.md
+DIAGRAMA_BD.md
+CONSULTAS_UTILES.sql
+migration.sql
+docker-compose.yml
+Dockerfile
+.dockerignore
+*.md
+
